@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,11 @@ fun AiSummarySection(
         },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    val currentRepoKey = "$repositoryId|$owner/$repo|${sourceHost.orEmpty()}"
+    LaunchedEffect(currentRepoKey) {
+        viewModel.show(repositoryId, owner, repo, sourceHost)
+    }
     if (!state.isAvailable) return
 
     val colors = LocalPersonality.current.colors

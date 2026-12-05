@@ -16,10 +16,10 @@ import zed.rainxch.githubstore.core.presentation.res.Res
 import zed.rainxch.githubstore.core.presentation.res.ai_summary_failed
 
 class AiSummaryViewModel(
-    private val repositoryId: Long,
-    private val owner: String,
-    private val repo: String,
-    private val sourceHost: String?,
+    repositoryId: Long,
+    owner: String,
+    repo: String,
+    sourceHost: String?,
     private val detailsRepository: DetailsRepository,
     private val aiAssistRepository: AiAssistRepository,
 ) : ViewModel() {
@@ -28,13 +28,51 @@ class AiSummaryViewModel(
 
     private var job: Job? = null
 
+    private var currentKey: String = keyOf(repositoryId, owner, repo, sourceHost)
+    private var targetId: Long = repositoryId
+    private var targetOwner: String = owner
+    private var targetRepo: String = repo
+    private var targetHost: String? = sourceHost
+
     init {
+        load()
+    }
+
+    /**
+     * 同一份 ViewModel 复用到另一个仓库时调用：先清掉上一个仓库的解读，再重新拉取，
+     * 避免“换项目后仍显示上一个项目的中文总结”。
+     */
+    fun show(
+        repositoryId: Long,
+        owner: String,
+        repo: String,
+        sourceHost: String?,
+    ) {
+        val nextKey = keyOf(repositoryId, owner, repo, sourceHost)
+        if (nextKey == currentKey) return
+
+        currentKey = nextKey
+        targetId = repositoryId
+        targetOwner = owner
+        targetRepo = repo
+        targetHost = sourceHost
+
+        job?.cancel()
+        job = null
+        _state.value = AiSummaryState()
         load()
     }
 
     fun retry() {
         load()
     }
+
+    private fun keyOf(
+        repositoryId: Long,
+        owner: String,
+        repo: String,
+        sourceHost: String?,
+    ): String = "$repositoryId|$owner/$repo|${sourceHost.orEmpty()}"
 
     private fun load() {
         job?.cancel()
@@ -45,14 +83,18 @@ class AiSummaryViewModel(
                     return@launch
                 }
 
-                _state.update { it.copy(isAvailable = true, isLoading = true, errorMessage = null) }
+                val keyAtStart = currentKey
+
+                _state.update {
+                    it.copy(isAvailable = true, isLoading = true, summary = null, errorMessage = null)
+                }
 
                 runCatching {
                     val resolved =
-                        if (owner.isNotBlank() && repo.isNotBlank()) {
-                            detailsRepository.getRepositoryByOwnerAndName(owner, repo, sourceHost)
+                        if (targetOwner.isNotBlank() && targetRepo.isNotBlank()) {
+                            detailsRepository.getRepositoryByOwnerAndName(targetOwner, targetRepo, targetHost)
                         } else {
-                            detailsRepository.getRepositoryById(repositoryId)
+                            detailsRepository.getRepositoryById(targetId)
                         }
                     val readme =
                         runCatching {
@@ -61,7 +103,7 @@ class AiSummaryViewModel(
                                     owner = resolved.owner.login,
                                     repo = resolved.name,
                                     defaultBranch = resolved.defaultBranch,
-                                    sourceHost = sourceHost,
+                                    sourceHost = targetHost,
                                 )?.first
                         }.getOrNull()
 
@@ -74,9 +116,19 @@ class AiSummaryViewModel(
                         ),
                     )
                 }.onSuccess { summary ->
-                    _state.update { it.copy(isLoading = false, summary = summary, errorMessage = null) }
+                    if (keyAtStart == currentKey) {
+                        _state.update { it.copy(isLoading = false, summary = summary, errorMessage = null) }
+                    }
                 }.onFailure { _ ->
-                    _state.update { it.copy(isLoading = false, errorMessage = getString(Res.string.ai_summary_failed)) }
+                    if (keyAtStart == currentKey) {
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                summary = null,
+                                errorMessage = getString(Res.string.ai_summary_failed),
+                            )
+                        }
+                    }
                 }
             }
     }
