@@ -256,6 +256,30 @@ sealed interface TweaksAction {
         val tag: String?,
     ) : TweaksAction
 
+    data class OnAiApiKeyChanged(
+        val apiKey: String,
+    ) : TweaksAction
+
+    data object OnAiApiKeyVisibilityToggle : TweaksAction
+
+    data class OnAiBaseUrlChanged(
+        val baseUrl: String,
+    ) : TweaksAction
+
+    data class OnAiModelChanged(
+        val model: String,
+    ) : TweaksAction
+
+    data object OnAiCredentialsSave : TweaksAction
+
+    data class OnAiChineseEnabledToggle(
+        val enabled: Boolean,
+    ) : TweaksAction
+
+    data class OnAiSummaryEnabledToggle(
+        val enabled: Boolean,
+    ) : TweaksAction
+
     data class OnAppLanguageSelected(
         val tag: String?,
     ) : TweaksAction

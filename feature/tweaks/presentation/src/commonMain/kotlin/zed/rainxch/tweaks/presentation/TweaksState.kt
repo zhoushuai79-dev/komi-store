@@ -78,6 +78,12 @@ data class TweaksState(
     val selectedAppLanguage: String? = null,
     val autoTranslateEnabled: Boolean = false,
     val autoTranslateTargetLang: String? = null,
+    val aiApiKey: String = "",
+    val isAiApiKeyVisible: Boolean = false,
+    val aiBaseUrl: String = "",
+    val aiModel: String = "",
+    val aiChineseEnabled: Boolean = true,
+    val aiSummaryEnabled: Boolean = true,
     val isFeedbackSheetVisible: Boolean = false,
     val isLanguageSheetVisible: Boolean = false,
     val languagePickerOptions: ImmutableList<LanguagePickerOption> =

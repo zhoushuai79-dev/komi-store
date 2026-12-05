@@ -73,6 +73,7 @@ fun ColumnScope.connectivitySection(
         onNavigateToMirrorPicker = onNavigateToMirrorPicker,
     )
     translationSectionContent(state = state, onAction = onAction)
+    aiAssistSectionContent(state = state, onAction = onAction)
 }
 
 @Composable

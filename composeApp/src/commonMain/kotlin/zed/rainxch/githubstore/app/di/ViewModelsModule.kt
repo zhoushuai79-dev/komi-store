@@ -89,6 +89,16 @@ val viewModelsModule =
             )
         }
         viewModel { params ->
+            zed.rainxch.details.presentation.aisummary.AiSummaryViewModel(
+                repositoryId = params[0],
+                owner = params[1],
+                repo = params[2],
+                sourceHost = if (params.size() > 3) params[3] else null,
+                detailsRepository = get(),
+                aiAssistRepository = get(),
+            )
+        }
+        viewModel { params ->
             DetailsWhatsNewViewModel(
                 repositoryId = params[0],
                 owner = params[1],

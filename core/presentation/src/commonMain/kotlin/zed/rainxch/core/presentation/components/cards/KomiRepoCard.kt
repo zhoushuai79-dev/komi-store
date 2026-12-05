@@ -66,6 +66,7 @@ import zed.rainxch.core.presentation.personality.model.PersonalityColors
 import zed.rainxch.core.presentation.personality.utils.PersonalityPreview
 import zed.rainxch.core.presentation.spacing.Spacing
 import zed.rainxch.core.presentation.utils.formatReleasedAgo
+import zed.rainxch.core.presentation.utils.rememberChineseDescription
 import zed.rainxch.core.presentation.utils.toIcon
 import zed.rainxch.core.presentation.utils.toLabel
 import kotlin.math.roundToInt
@@ -98,6 +99,7 @@ fun KomiRepoCard(
     ratingCount: Int = 0,
 ) {
     val colors = LocalPersonality.current.colors
+    val shownDescription = rememberChineseDescription(description) ?: description
     val tiltDeg =
         if (tilt) {
             if (index % 2 != 0) 0.4f else -0.4f
@@ -178,7 +180,7 @@ fun KomiRepoCard(
             }
 
             KomiText(
-                text = description,
+                text = shownDescription,
                 role = KomiTextRole.Body,
                 color = colors.onSurface,
                 maxLines = 2,

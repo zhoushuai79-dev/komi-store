@@ -44,6 +44,7 @@ import zed.rainxch.core.data.network.ProxyTesterImpl
 import zed.rainxch.core.data.network.TranslationClientProvider
 import zed.rainxch.core.data.network.createPlatformHttpClient
 import zed.rainxch.core.data.repository.AnnouncementsCacheStoreImpl
+import zed.rainxch.core.data.repository.AiAssistRepositoryImpl
 import zed.rainxch.core.data.repository.AnnouncementsRepositoryImpl
 import zed.rainxch.core.data.repository.BrowseFilterStoreImpl
 import zed.rainxch.core.data.repository.CacheRepositoryImpl
@@ -70,6 +71,7 @@ import zed.rainxch.core.domain.model.system.Platform
 import zed.rainxch.core.domain.network.MirrorLatencyProbe
 import zed.rainxch.core.domain.network.ProxyTester
 import zed.rainxch.core.domain.repository.AnnouncementsCacheStore
+import zed.rainxch.core.domain.repository.AiAssistRepository
 import zed.rainxch.core.domain.repository.AnnouncementsRepository
 import zed.rainxch.core.domain.repository.BrowseFilterStore
 import zed.rainxch.core.domain.repository.CacheRepository
@@ -166,6 +168,14 @@ val coreModule =
             TweaksRepositoryImpl(
                 ksafe = get(qualifier = named("prefs")),
                 legacyDataStore = get(),
+            )
+        }
+
+        single<AiAssistRepository> {
+            AiAssistRepositoryImpl(
+                clientProvider = get(),
+                tweaksRepository = get(),
+                ksafe = get(qualifier = named("prefs")),
             )
         }
 

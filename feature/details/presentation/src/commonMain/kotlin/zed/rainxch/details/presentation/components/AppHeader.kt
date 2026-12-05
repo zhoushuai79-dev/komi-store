@@ -76,6 +76,7 @@ import zed.rainxch.core.presentation.personality.MangaPersonality
 import zed.rainxch.core.presentation.personality.manga.decoration.hardShadow
 import zed.rainxch.core.presentation.spacing.Spacing
 import zed.rainxch.core.presentation.utils.formatReleasedAgo
+import zed.rainxch.core.presentation.utils.rememberChineseDescription
 import zed.rainxch.details.presentation.model.DownloadStage
 import zed.rainxch.githubstore.core.presentation.res.Res
 import zed.rainxch.githubstore.core.presentation.res.details_last_push
@@ -186,6 +187,7 @@ private fun HeaderBody(
 ) {
     val personality = LocalPersonality.current
     val manga = personality is MangaPersonality
+    val shownDescription = rememberChineseDescription(repository.description)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -210,7 +212,7 @@ private fun HeaderBody(
             }
         }
         KomiText(
-            text = repository.description ?: stringResource(Res.string.no_description),
+            text = shownDescription ?: stringResource(Res.string.no_description),
             role = KomiTextRole.Body,
             color = personality.colors.onSurfaceVariant,
         )

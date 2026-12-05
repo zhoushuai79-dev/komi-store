@@ -658,6 +658,17 @@ fun DetailsScreen(
                             onAction = onAction,
                         )
 
+                        state.repository?.let { repository ->
+                            item(key = "ai_summary") {
+                                AiSummarySection(
+                                    repositoryId = repository.id,
+                                    owner = repository.owner.login,
+                                    repo = repository.name,
+                                    sourceHost = repository.sourceHost,
+                                )
+                            }
+                        }
+
                         state.stats?.let { stats ->
                             stats(
                                 repoStats = stats,

@@ -365,8 +365,45 @@ class TweaksRepositoryImpl(
         }
     }
 
-    override fun getExternalImportEnabled(): Flow<Boolean> = gatedGetFlow(K_EXTERNAL_IMPORT_ENABLED, true)
+    override fun getAiApiKey(): Flow<String> = gatedGetFlow(K_AI_API_KEY, "")
 
+    override suspend fun setAiApiKey(key: String) {
+        migrationDeferred.await()
+        val trimmed = key.trim()
+        if (trimmed.isEmpty()) ksafe.safeDelete(K_AI_API_KEY) else ksafe.safePut(K_AI_API_KEY, trimmed)
+    }
+
+    override fun getAiBaseUrl(): Flow<String> = gatedGetFlow(K_AI_BASE_URL, "")
+
+    override suspend fun setAiBaseUrl(url: String) {
+        migrationDeferred.await()
+        val trimmed = url.trim().trimEnd('/')
+        if (trimmed.isEmpty()) ksafe.safeDelete(K_AI_BASE_URL) else ksafe.safePut(K_AI_BASE_URL, trimmed)
+    }
+
+    override fun getAiModel(): Flow<String> = gatedGetFlow(K_AI_MODEL, "")
+
+    override suspend fun setAiModel(model: String) {
+        migrationDeferred.await()
+        val trimmed = model.trim()
+        if (trimmed.isEmpty()) ksafe.safeDelete(K_AI_MODEL) else ksafe.safePut(K_AI_MODEL, trimmed)
+    }
+
+    override fun getAiChineseEnabled(): Flow<Boolean> = gatedGetFlow(K_AI_CHINESE_ENABLED, true)
+
+    override suspend fun setAiChineseEnabled(enabled: Boolean) {
+        migrationDeferred.await()
+        ksafe.safePut(K_AI_CHINESE_ENABLED, enabled)
+    }
+
+    override fun getAiSummaryEnabled(): Flow<Boolean> = gatedGetFlow(K_AI_SUMMARY_ENABLED, true)
+
+    override suspend fun setAiSummaryEnabled(enabled: Boolean) {
+        migrationDeferred.await()
+        ksafe.safePut(K_AI_SUMMARY_ENABLED, enabled)
+    }
+
+    override fun getExternalImportEnabled(): Flow<Boolean> = gatedGetFlow(K_EXTERNAL_IMPORT_ENABLED, true)
     override suspend fun setExternalImportEnabled(enabled: Boolean) {
         migrationDeferred.await()
         ksafe.safePut(K_EXTERNAL_IMPORT_ENABLED, enabled)
@@ -602,6 +639,11 @@ class TweaksRepositoryImpl(
         private const val K_APP_LANGUAGE = "app_language"
         private const val K_AUTO_TRANSLATE_ENABLED = "auto_translate_enabled"
         private const val K_AUTO_TRANSLATE_TARGET = "auto_translate_target_lang"
+        private const val K_AI_API_KEY = "ai_api_key"
+        private const val K_AI_BASE_URL = "ai_base_url"
+        private const val K_AI_MODEL = "ai_model"
+        private const val K_AI_CHINESE_ENABLED = "ai_chinese_enabled"
+        private const val K_AI_SUMMARY_ENABLED = "ai_summary_enabled"
         private const val K_EXTERNAL_IMPORT_ENABLED = "external_import_enabled"
         private const val K_EXTERNAL_MATCH_SEARCH_ENABLED = "external_match_search_enabled"
         private const val K_EXTERNAL_IMPORT_BANNER_DISMISSED_AT = "external_import_banner_dismissed_at"

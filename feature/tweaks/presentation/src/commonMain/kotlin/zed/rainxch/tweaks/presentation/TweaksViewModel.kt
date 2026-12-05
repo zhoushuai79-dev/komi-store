@@ -120,6 +120,7 @@ class TweaksViewModel(
                     loadTranslationSettings()
                     loadAppLanguage()
                     loadAutoTranslate()
+                    loadAiAssistSettings()
 
                     observeShizukuStatus()
                     observeDhizukuStatus()
@@ -536,6 +537,34 @@ class TweaksViewModel(
         viewModelScope.launch {
             tweaksRepository.getMicrosoftTranslatorRegion().collect { region ->
                 _state.update { it.copy(microsoftTranslatorRegion = region) }
+            }
+        }
+    }
+
+    private fun loadAiAssistSettings() {
+        viewModelScope.launch {
+            tweaksRepository.getAiApiKey().collect { key ->
+                _state.update { it.copy(aiApiKey = key) }
+            }
+        }
+        viewModelScope.launch {
+            tweaksRepository.getAiBaseUrl().collect { url ->
+                _state.update { it.copy(aiBaseUrl = url) }
+            }
+        }
+        viewModelScope.launch {
+            tweaksRepository.getAiModel().collect { model ->
+                _state.update { it.copy(aiModel = model) }
+            }
+        }
+        viewModelScope.launch {
+            tweaksRepository.getAiChineseEnabled().collect { enabled ->
+                _state.update { it.copy(aiChineseEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            tweaksRepository.getAiSummaryEnabled().collect { enabled ->
+                _state.update { it.copy(aiSummaryEnabled = enabled) }
             }
         }
     }
@@ -1290,6 +1319,43 @@ class TweaksViewModel(
                 _state.update { it.copy(translationTargetPickerOpen = false) }
                 viewModelScope.launch {
                     tweaksRepository.setAutoTranslateTargetLang(action.tag)
+                }
+            }
+
+            is TweaksAction.OnAiApiKeyChanged -> {
+                _state.update { it.copy(aiApiKey = action.apiKey) }
+            }
+
+            TweaksAction.OnAiApiKeyVisibilityToggle -> {
+                _state.update { it.copy(isAiApiKeyVisible = !it.isAiApiKeyVisible) }
+            }
+
+            is TweaksAction.OnAiBaseUrlChanged -> {
+                _state.update { it.copy(aiBaseUrl = action.baseUrl) }
+            }
+
+            is TweaksAction.OnAiModelChanged -> {
+                _state.update { it.copy(aiModel = action.model) }
+            }
+
+            TweaksAction.OnAiCredentialsSave -> {
+                val current = _state.value
+                viewModelScope.launch {
+                    tweaksRepository.setAiApiKey(current.aiApiKey)
+                    tweaksRepository.setAiBaseUrl(current.aiBaseUrl)
+                    tweaksRepository.setAiModel(current.aiModel)
+                }
+            }
+
+            is TweaksAction.OnAiChineseEnabledToggle -> {
+                viewModelScope.launch {
+                    tweaksRepository.setAiChineseEnabled(action.enabled)
+                }
+            }
+
+            is TweaksAction.OnAiSummaryEnabledToggle -> {
+                viewModelScope.launch {
+                    tweaksRepository.setAiSummaryEnabled(action.enabled)
                 }
             }
 
