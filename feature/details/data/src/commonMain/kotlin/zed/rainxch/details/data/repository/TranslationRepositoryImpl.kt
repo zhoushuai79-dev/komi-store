@@ -172,22 +172,25 @@ class TranslationRepositoryImpl(
 
     private suspend fun resolveTranslator(): Translator {
         val provider = tweaksRepository.getTranslationProvider().first()
+        val aiKey = tweaksRepository.getAiApiKey().first().trim()
+        val aiConfigured = aiKey.isNotBlank()
+
+        suspend fun aiTranslator(): Translator =
+            AiTranslator(
+                httpClient = { httpClient },
+                json = json,
+                apiKey = aiKey,
+                baseUrl = tweaksRepository.getAiBaseUrl().first(),
+                model = tweaksRepository.getAiModel().first(),
+            )
+
         return when (provider) {
             TranslationProvider.AI -> {
-                val apiKey = tweaksRepository.getAiApiKey().first()
-                val baseUrl = tweaksRepository.getAiBaseUrl().first()
-                val model = tweaksRepository.getAiModel().first()
-                AiTranslator(
-                    httpClient = { httpClient },
-                    json = json,
-                    apiKey = apiKey,
-                    baseUrl = baseUrl,
-                    model = model,
-                )
+                aiTranslator()
             }
 
             TranslationProvider.GOOGLE -> {
-                googleTranslator
+                if (aiConfigured) aiTranslator() else googleTranslator
             }
 
             TranslationProvider.YOUDAO -> {
@@ -203,14 +206,18 @@ class TranslationRepositoryImpl(
 
             TranslationProvider.LIBRE_TRANSLATE -> {
                 val configured = tweaksRepository.getLibreTranslateBaseUrl().first()
-                val baseUrl = configured.takeIf { it.isNotBlank() } ?: LIBRE_TRANSLATE_DEFAULT_URL
-                val apiKey = tweaksRepository.getLibreTranslateApiKey().first().takeIf { it.isNotBlank() }
-                LibreTranslator(
-                    httpClient = { httpClient },
-                    json = json,
-                    baseUrl = baseUrl,
-                    apiKey = apiKey,
-                )
+                if (configured.isBlank() && aiConfigured) {
+                    aiTranslator()
+                } else {
+                    val baseUrl = configured.takeIf { it.isNotBlank() } ?: LIBRE_TRANSLATE_DEFAULT_URL
+                    val apiKey = tweaksRepository.getLibreTranslateApiKey().first().takeIf { it.isNotBlank() }
+                    LibreTranslator(
+                        httpClient = { httpClient },
+                        json = json,
+                        baseUrl = baseUrl,
+                        apiKey = apiKey,
+                    )
+                }
             }
 
             TranslationProvider.DEEPL -> {
