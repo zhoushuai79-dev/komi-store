@@ -39,7 +39,7 @@ fun AiSummarySection(
     sourceHost: String?,
     modifier: Modifier = Modifier,
     viewModel: AiSummaryViewModel =
-        koinViewModel {
+        koinViewModel(key = "aiSummary|$repositoryId|$owner/$repo|${sourceHost.orEmpty()}") {
             parametersOf(repositoryId, owner, repo, sourceHost)
         },
 ) {
