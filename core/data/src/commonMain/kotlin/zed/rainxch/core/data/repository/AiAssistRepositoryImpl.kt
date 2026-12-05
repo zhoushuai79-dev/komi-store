@@ -226,7 +226,7 @@ class AiAssistRepositoryImpl(
     ) {
         val trimmed =
             if (map.size > MAX_CACHE_ENTRIES) {
-                map.entries.takeLast(MAX_CACHE_ENTRIES).associate { it.key to it.value }
+                map.entries.toList().takeLast(MAX_CACHE_ENTRIES).associate { it.key to it.value }
             } else {
                 map
             }
