@@ -1100,6 +1100,14 @@ class TweaksViewModel(
 
             is TweaksAction.OnTranslationProviderSelected -> {
                 when (action.provider) {
+                    TranslationProvider.AI -> {
+                        _state.update { it.copy(draftTranslationProvider = null) }
+                        viewModelScope.launch {
+                            tweaksRepository.setTranslationProvider(action.provider)
+                            _events.send(TweaksEvent.OnTranslationProviderSaved)
+                        }
+                    }
+
                     TranslationProvider.GOOGLE -> {
                         _state.update { it.copy(draftTranslationProvider = null) }
                         viewModelScope.launch {

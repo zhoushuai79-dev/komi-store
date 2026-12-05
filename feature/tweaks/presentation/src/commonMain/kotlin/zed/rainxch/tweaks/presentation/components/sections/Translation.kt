@@ -75,6 +75,7 @@ fun translationSectionContent(
                 }
             }
             when (provider) {
+                TranslationProvider.AI -> AiProviderHint()
                 TranslationProvider.YOUDAO -> YoudaoCredentialsForm(state, onAction)
                 TranslationProvider.LIBRE_TRANSLATE -> LibreTranslateCredentialsForm(state, onAction)
                 TranslationProvider.DEEPL -> DeeplCredentialsForm(state, onAction)
@@ -114,6 +115,7 @@ fun translationSectionContent(
 @Composable
 private fun providerLabel(provider: TranslationProvider): String =
     when (provider) {
+        TranslationProvider.AI -> "AI（DeepSeek）"
         TranslationProvider.GOOGLE -> stringResource(Res.string.translation_provider_google)
         TranslationProvider.YOUDAO -> stringResource(Res.string.translation_provider_youdao)
         TranslationProvider.LIBRE_TRANSLATE -> stringResource(Res.string.translation_provider_libre)
@@ -175,6 +177,20 @@ private fun TranslationTargetDropdown(
             onQueryChange = { onAction(TweaksAction.OnLanguageQueryChange(it)) },
             onSelect = { onAction(TweaksAction.OnAutoTranslateTargetSelected(it)) },
             onDismiss = { onAction(TweaksAction.OnTranslationTargetPickerDismiss) },
+        )
+    }
+}
+
+@Composable
+private fun AiProviderHint() {
+    Column(
+        modifier = Modifier.padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        KomiText(
+            text = "使用设置 → 连接 → AI 中文助手 里填写的 API Key、接口地址与模型名（默认 DeepSeek），无需单独填写密钥。",
+            role = KomiTextRole.Body,
+            color = LocalPersonality.current.colors.onSurfaceVariant,
         )
     }
 }

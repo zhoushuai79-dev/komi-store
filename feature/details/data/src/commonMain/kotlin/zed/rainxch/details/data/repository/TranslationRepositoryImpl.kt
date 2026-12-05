@@ -9,6 +9,7 @@ import zed.rainxch.core.data.network.TranslationClientProvider
 import zed.rainxch.core.data.services.LocalizationManager
 import zed.rainxch.core.domain.model.settings.TranslationProvider
 import zed.rainxch.core.domain.repository.TweaksRepository
+import zed.rainxch.details.data.translation.AiTranslator
 import zed.rainxch.details.data.translation.DeeplTranslator
 import zed.rainxch.details.data.translation.GoogleTranslator
 import zed.rainxch.details.data.translation.LibreTranslator
@@ -172,6 +173,19 @@ class TranslationRepositoryImpl(
     private suspend fun resolveTranslator(): Translator {
         val provider = tweaksRepository.getTranslationProvider().first()
         return when (provider) {
+            TranslationProvider.AI -> {
+                val apiKey = tweaksRepository.getAiApiKey().first()
+                val baseUrl = tweaksRepository.getAiBaseUrl().first()
+                val model = tweaksRepository.getAiModel().first()
+                AiTranslator(
+                    httpClient = { httpClient },
+                    json = json,
+                    apiKey = apiKey,
+                    baseUrl = baseUrl,
+                    model = model,
+                )
+            }
+
             TranslationProvider.GOOGLE -> {
                 googleTranslator
             }
